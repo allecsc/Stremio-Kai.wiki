@@ -1,5 +1,3 @@
-# 💻 Is Your PC Ready?
-
 This project is engineered to deliver the best visual quality possible on modest hardware, but "optimized" does not mean "zero-impact." High-quality, real-time video processing is demanding. Please read the following before you begin.
 
 ### **⚙️ Performance & Hardware**
