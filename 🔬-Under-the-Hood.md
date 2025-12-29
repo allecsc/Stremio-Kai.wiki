@@ -105,7 +105,10 @@ Bring your favorite anime into the 4K era with the powerful [Anime4K](https://gi
 </p>
 <br>
 
-## III: The Smooth Motion Suite _(Optional)_
+## III: The Smooth Motion Suite _(Optional)_ ([Find out more](https://github.com/allecsc/Stremio-Kai/wiki/%E2%8F%A9-SVP-Motion-Interpolation-%E2%80%90-Technical-Sheet))
+  > *Because your 4K HDR movies shouldn't look like 20-year-old anime (and vice-versa)*
+
+This script is the central nervous system of the entire configuration. It completely eliminates the need for manual profile switching by intelligently analyzing every file you play and applying the perfect profile for the content.  
 > [!NOTE]
 > **Only applied when anime is detected.**
 
