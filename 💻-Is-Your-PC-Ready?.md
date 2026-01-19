@@ -31,7 +31,7 @@ This project is engineered to deliver the best visual quality possible on modest
 </p>
 
 
-### (Optional) Use the provided [AIOstreams Template](https://github.com/allecsc/Stremio-Kai/blob/main/aiostreams-config-TEMPLATE.json)
+### (Optional) Use of the provided [AIOstreams Templates](https://github.com/allecsc/Stremio-Kai/blob/main/AIOstreams-TEMPLATE-DEBRID.json)
 * To help you identify the right video source, this package includes a pre-configured template for the **AIOstreams** addon. This template formats the search results to clearly display critical information like resolution, HDR format (HDR10+, DV), audio type (Atmos), and file size, so you can pick the best source for your display with confidence. It would look like this:
 
 <details>
@@ -42,8 +42,9 @@ This project is engineered to deliver the best visual quality possible on modest
 #### Setup Instructions:
 
 1. Navigate to one of the AIOstreams configuration pages:  
-   * https://aiostreams.elfhosted.com/stremio/configure ⇨ _This one is the most updated but doesn't allow Torrentio._
-   * https://aiostreamsfortheweak.nhyira.dev/stremio/configure ⇨ _This one allows Torrentio. You need to manually turn it on the Addons page_
+   * https://aiostreamsfortheweebs.midnightignite.me/stremio/configure 
+   * https://aiostreamsfortheweak.nhyira.dev/stremio/configure 
+
 2. Click the **Import** button and select the template file provided with Stremio Kai.  
 3. Click **Install to Stremio** if you don't have it installed, or **Save** to apply the template, if you're already using the addon.
 </details>
@@ -78,25 +79,3 @@ This project is engineered to deliver the best visual quality possible on modest
 </p>
 
 </br>
-
-### **⌨️ Power-User Control: The Cheatsheet**
-
-> _Stremio Kai is designed to work perfectly out of the box, but power users have full control. Use these hotkeys to adjust the visuals on the fly._
-
-<div align="center">
-
-| Key | Action | Description |
-| :---: | :---: | :---: |
-| Tab | **Smart Skip** | Skips the current intro/outro when prompted. |
-| F12 | Toggle **SVP Motion Smoothing** | Manually enables or disables frame interpolation. |
-| Ctrl+F1 | **Anime4K: Optimized** | A balanced preset for great quality and performance. |
-| Ctrl+F2 | **Anime4K: Eye Candy (Fast)** | A higher-quality preset with a minor performance cost. |
-| Ctrl+F3 | **Anime4K: Eye Candy (HQ)** | The highest-quality preset for powerful machines. |
-| Ctrl+F4 | **Clear All Shaders** | Instantly removes all active GLSL shaders. |
-| F8 | Toggle **ICC Profile** | Toggles automatic ICC color profile correction. |
-| F9 | Toggle **Denoise Filter** | Toggles Temporal + Spatial Denoising Filter. |
-| Ctrl+F10 | Toggle **High Denoise Shader** | Toggles the default subjective denoise filter. |
-
-> *For a full list of all custom shortcuts, please consult the `input.conf` file. For even more, check the [mpv manual](https://mpv.io/manual/master/).*
-
-</div>
