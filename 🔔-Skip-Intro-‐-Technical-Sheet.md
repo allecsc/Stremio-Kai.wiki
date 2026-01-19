@@ -12,26 +12,25 @@ The script analyzes each file using a hierarchy of detection methods to ensure t
 
 1.  **Chapter-Based Detection (Primary Method)**
     This is the most accurate mode, used on files with embedded chapters. The script analyzes the chapter list to find skippable segments.
-      * **High Confidence:** If a chapter has a descriptive title matching known patterns (e.g., "Intro," "Ending," "Outro"), it's considered a high-confidence match.
-      * **Medium Confidence:** If a chapter is untitled (e.g., "Chapter 1") but is in a common position for an intro, it's considered a medium-confidence match.
+    - **Pattern Matching:** If a chapter title matches known patterns (e.g., "Intro," "Opening," "Ending," "Outro", "Preview"), it is instantly marked as skippable with **High Confidence**.
+    - **Smart Intro Selection (The "Prologue" Fix):** For untitled chapters, the script uses a sophisticated heuristic. It scans the first 20% of the file for "Intro Candidates" (30s–130s). Instead of naively picking the first one (which often flags short prologues incorrectly), it scores them against the industry-standard 90s duration and selects the **best candidate**. In tie-breaking scenarios (e.g., Prologue and Intro are both equal length), it intelligently favors the later chapter, matching standard TV structure.
 
-2.  **Intelligent Fallback (For Chapter-less Files)**
-    If a video file has no chapters, the script switches to its intelligent fallback mode.
-      * **Time-Gated Scanning:** To avoid interrupting actual content, this mode only scans for breaks during the **first and last few minutes** of the file, where intros and outros are expected.
-      * **Silence Detection:** Within these time windows, the script actively listens for periods of silence that typically precede or follow a skippable segment.
-      * **Contextual Prompts:** Based on *when* the silence is detected, it will generate a contextual notification (e.g., "Skip Intro" or "Skip Outro").
+2.  **Intelligent Fallback (Hybrid Mode)**
+    If a video file has no chapters, or chapters are too vague (e.g., single massive chapters), the script switches to **Hybrid Mode**.
+    - **Filter-Based Listeners:** The script initializes FFmpeg `blackdetect` and `silencedetect` filters to "listen" for visual black scenes or audio silence.
+    - **Single Source of Truth:** Crucially, this system consults the pre-computed chapter evaluation before triggering. It will NOT trigger random mid-movie notifications. A black screen is only flagged as a "Skip Intro" event if it aligns with a verified Intro/Outro zone, preventing false positives.
 
 3.  **Proactive Notifications**
-    In all cases, the script's default behavior is to proactively display a skip notification, giving you the choice to act. For those who prefer a fully automated experience, an `auto_skip` option can be enabled for high-confidence (titled) chapters.
+    In all cases, the script's default behavior is to proactively display a skip notification (toast), giving you the choice to act. For those who prefer a fully automated experience, an `auto_skip` option can be enabled for high-confidence (titled) chapters.
 
 #### **😯 Real Example (Anime with Chapters):**
 
-Chapters found:  
-✅ "Opening"        → Skippable\! Notification appears.  
-❌ "Part A"         → Not skippable.  
-❌ "Part B"         → Not skippable.  
-✅ "Ending"         → Skippable\! Notification appears.  
-✅ "Next Preview"   → Skippable\! Notification appears.
+Chapters found:
+✅ "Opening" → Skippable! Notification appears.
+❌ "Prologue" (60s) → Ignored (Smart Selection picked the true Intro).
+❌ "Part A" → Not skippable.
+✅ "Ending" → Skippable! Notification appears.
+✅ "Next Preview" → Skippable! Notification appears.
 
 ### 🚀 Quick Setup
 
@@ -39,64 +38,68 @@ Chapters found:
 
 ```
 📁 portable_config/
-├── 📁 scripts/
-│   └── 📄 smart_skip.lua
-└── 📁 script-opts/
-    └── 📄 smart_skip.conf
+└── 📁 scripts/
+    └── 📁 notify_skip/
+        ├── 📄 main.lua (Core Logic)
+        ├── 📁 modules/
+        │   ├── 📄 chapter-detection.lua
+        │   ├── 📄 filter-engine.lua
+        │   └── ... (other modules)
+        └── 📁 docs/
+            └── 📄 notify_skip_README.md
 ```
 
-#### ⚙️ Configuration
+### ⚙️ Configuration & UI Integration
 
-The script's behavior is controlled via `smart_skip.conf`. These settings are read directly from the script's code:
+You don't need to edit text files anymore! This script is fully integrated into the Stremio UI via the `mpv-settings.js` webmod.
 
-```ini
-opening_patterns=OP|Opening|Intro
-ending_patterns=ED|Ending|Outro
-preview_patterns=Preview|Coming Up
+#### **Accessing Settings:**
 
-# Auto-skip detected intro/outro chapters
-auto_skip=no
+1.  Open Stremio Settings.
+2.  Navigate to the **Player** section.
+3.  Scroll down to the **Advanced** category.
 
-# Maximum duration for skippable chapters (seconds)
-# Chapters longer than this will never be marked as skippable
-max_skip_duration=200
+#### **Available Toggles:**
 
-# Set the time limit for untitled Chapter 1 to 4 minutes (240 seconds)
-max_intro_chapter_duration=240
+- **Auto Skip Intro/Outro**:
+  - _Default: Off_.
+  - If enabled, the script will automatically skip "High Confidence" (titled) intros without asking. Untitled/Heuristic matches will still show a prompt to avoid accidental skips.
+- **Show Skip Notifications**:
+  - _Default: On_.
+  - Controls whether the visual "Skip Intro" toast appears.
 
-# Time window for manual skip (seconds)
-# Allow skip when skippable chapter starts within this time
-skip_window=3
+#### **Advanced Config (`config.lua`):**
 
-# Silence detection settings (for files without chapters)
-# Maximum noise level in dB to consider as silence
-quietness=-30
+For power users, detailed behavior is controlled via `notify_skip/modules/config.lua`.
 
-# Minimum silence duration in seconds to trigger skip
-silence_duration=0.5
+```lua
+M.opts = {
+    -- Patterns to match in chapter titles
+    skip_categories = "opening;ending;preview;recap;logo",
 
-# Show OSD notification when skippable content is detected
-show_notification=yes
+    -- Heuristic Tuning
+    intro_length_check = 200,   -- Max length for a chapter to be considered content
+    common_intro_length = 110,  -- Ideal max length for an intro
+    file_start_threshold = 5,   -- (Deprecated/Legacy) Old guard for start detections
 
-# Duration to show notification in seconds
-notification_duration=30
+    -- FFmpeg Filter Arguments (Hybrid Mode)
+    blackdetect_args = "d=0.3:pix_th=0.01:pic_th=0.98",
+    silencedetect_args = "n=-45dB:d=0.4",
+}
 ```
 
 ### 🔧 Troubleshooting
 
-  * **If it's not skipping anything:**
-      * Ensure the `.lua` and `.conf` files are in the correct folders. 
-      * Check the MPV console (`~` key) for any error messages.
-      * The video file may not contain any chapters or silent periods for the script to detect.
-  * **If it tries to skip the whole episode:**
-      * This is prevented by the `max_skip_duration=200` safety feature in the script, which stops it from ever skipping more than approximately 3 minutes.
+- **"Skip Intro" appears in the middle of the episode:**
+  - This has been patched with the **Single Source of Truth** update. Ensure you are running the latest version of `filter-engine.lua`. The script now checks if the current chapter was actually evaluated as an Intro candidate before allowing the filter to trigger.
 
-#### 🙏 Credits & Origins
+- **Notifications don't appear for Untitled Chapters:**
+  - The chapter might be too long (>130s) or too short (<30s).
+  - The "Smart Selection" might have determined another chapter was a better candidate.
 
-This script merges and modernizes concepts from two foundational scripts. Full credit goes to the original authors:
-
-  * [po5/chapterskip](https://github.com/po5/chapterskip)
-  * [rui-ddc/skip-intro](https://github.com/rui-ddc/skip-intro)
+- **SVP / Hardware Decoding Issues:**
+  - If you use SVP (Smooth Video Project) or `d3d11va` hardware decoding, FFmpeg filters can sometimes fail to initialize. This script includes a **2.5s Initialization Delay** and forces `format=yuv420p` to ensure maximum compatibility with complex video chains.
 
 ### **🎉 The Bottom Line**
+
 Go right to your favorite part! This script provides a polished, pop-up notification that gives you precise, one-press control to skip content exactly when you want. It’s a quality-of-life upgrade that makes your player feel less like a tool and more like a premium service.
