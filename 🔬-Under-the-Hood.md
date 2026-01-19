@@ -19,7 +19,7 @@ This script is the central nervous system of the entire configuration. It comple
 
 <br>
 
-### ✔️ Smart Subtitle Selector ([Find out more](https://github.com/allecsc/Stremio-Kai/wiki/%E2%9C%94%EF%B8%8F-Smart-Subtitle-Selector-%E2%80%90-Technical-Sheet))
+### ✔️ Smart Track Selector ([Find out more](https://github.com/allecsc/Stremio-Kai/wiki/%E2%9C%94%EF%B8%8F-Smart-Track-Selector-(Stremio-Integration)-%E2%80%90-Technical-Sheet))
 > *An intelligent script to automatically select the correct subtitle track.*
 
 Ends the nightmare of manually cycling through subtitle tracks. This script intelligently scans and selects the best subtitle track based on your preferences, automatically rejecting "Forced" or "Commentary" tracks.  
