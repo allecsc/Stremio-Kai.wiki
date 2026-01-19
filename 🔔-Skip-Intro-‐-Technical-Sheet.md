@@ -25,12 +25,12 @@ The script analyzes each file using a hierarchy of detection methods to ensure t
 
 #### **😯 Real Example (Anime with Chapters):**
 
-Chapters found:
-✅ "Opening" → Skippable! Notification appears.
-❌ "Prologue" (60s) → Ignored (Smart Selection picked the true Intro).
-❌ "Part A" → Not skippable.
-✅ "Ending" → Skippable! Notification appears.
-✅ "Next Preview" → Skippable! Notification appears.
+Chapters found:<br>
+✅ "Opening" → Skippable! Notification appears. <br>
+❌ "Prologue" (60s) → Ignored (Smart Selection picked the true Intro).<br>
+❌ "Part A" → Not skippable.<br>
+✅ "Ending" → Skippable! Notification appears.<br>
+✅ "Next Preview" → Skippable! Notification appears.<br>
 
 ### 🚀 Quick Setup
 
